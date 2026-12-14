@@ -3,12 +3,10 @@ set -euo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 CONFIG_DIR="$ROOT_DIR/configs"
-ASSET_DIR="$ROOT_DIR/assets"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/terminal-setup"
 RUN_ID="${RUN_ID:-$(date +%Y%m%d_%H%M%S)}"
 BACKUP_DIR="$STATE_DIR/backups/$RUN_ID"
-TERMINAL_SETUP_CONFIG_DIR="$HOME/.config/terminal-setup"
-WALLPAPER_DEST="$TERMINAL_SETUP_CONFIG_DIR/wallpaper.jpg"
+REX_INIT="$HOME/.config/rex/init.lua"
 
 BREW_GIT_REMOTE="${HOMEBREW_BREW_GIT_REMOTE:-https://mirrors.tuna.tsinghua.edu.cn/git/homebrew/brew.git}"
 BREW_CORE_GIT_REMOTE="${HOMEBREW_CORE_GIT_REMOTE:-}"
@@ -73,12 +71,26 @@ copy_with_backup() {
   ok "Wrote $dest"
 }
 
-copy_wallpaper() {
-  local src="$ASSET_DIR/wallpaper.jpg"
-  [[ -f "$src" ]] || die "Wallpaper asset does not exist: $src"
-  mkdir -p "$TERMINAL_SETUP_CONFIG_DIR"
-  cp "$src" "$WALLPAPER_DEST"
-  ok "Installed wallpaper to $WALLPAPER_DEST"
+setup_rex() {
+  if [[ ! -d /Applications/Rex.app && ! -d "$HOME/Applications/Rex.app" ]]; then
+    warn "Install Superlogical Rex.app separately on macOS."
+  fi
+
+  # The template uses Rex defaults. Never replace personal bindings with it.
+  if [[ -e "$REX_INIT" || -L "$REX_INIT" ]]; then
+    info "Keeping existing $REX_INIT"
+    return 0
+  fi
+  copy_with_backup "$CONFIG_DIR/rex/init.lua" "$REX_INIT"
+}
+
+uninstall_rex_config() {
+  [[ -f "$REX_INIT" && ! -L "$REX_INIT" ]] || return 0
+  if ! cmp -s "$CONFIG_DIR/rex/init.lua" "$REX_INIT"; then
+    info "Keeping customized $REX_INIT"
+  elif confirm_action "Back up and remove the default ~/.config/rex/init.lua?"; then
+    backup_path "$REX_INIT"
+  fi
 }
 
 ensure_line() {

@@ -1,0 +1,1 @@
+-- Keep Rex defaults, including Cmd+K for the session picker.

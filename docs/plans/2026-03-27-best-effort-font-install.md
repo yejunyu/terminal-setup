@@ -4,7 +4,7 @@
 
 **Goal:** Install macOS font casks one by one so a single font failure only prints a warning and does not abort the rest of the setup flow.
 
-**Architecture:** Keep `brew_install` and `brew_install_casks` strict. Add a dedicated font-cask helper in `lib/common.sh` and call it from the macOS branch in `setup.sh`, while `wezterm` remains a separate strict install.
+**Architecture:** Keep `brew_install` and `brew_install_casks` strict. Add a dedicated font-cask helper in `lib/common.sh` and call it from the macOS branch in `setup.sh`.
 
 **Tech Stack:** Bash, Homebrew, Markdown
 
@@ -75,7 +75,7 @@ Add:
 - `brew_install_font_casks_best_effort` in `lib/common.sh`
 
 Update:
-- `setup.sh` so macOS installs `wezterm` strictly and fonts through the new helper
+- `setup.sh` so macOS installs fonts through the new helper
 - `README.md` so it documents the warning-and-continue behavior for fonts
 
 **Step 4: Run test to verify it passes**

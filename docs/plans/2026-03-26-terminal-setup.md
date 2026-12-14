@@ -2,11 +2,11 @@
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
-**Goal:** Build a repository-style cross-platform terminal bootstrap project with a single OS-detecting entry script, shared configs, and documentation for the user's WezTerm, Zsh, and Neovim setup.
+**Goal:** Build a repository-style cross-platform terminal bootstrap project with a single OS-detecting entry script, shared configs, and documentation for the user's Rex, Zsh, and Neovim setup.
 
 **Architecture:** The repository uses a single platform-detecting entry script that sources shared logic from `lib/common.sh`. Shared configuration files live under `configs/`, while tests validate the expected repository layout and shell script syntax. Neovim configuration is installed by cloning `yejunyu/mynvim` instead of vendoring it into this repository.
 
-**Tech Stack:** Bash, Homebrew/Linuxbrew, WezTerm, Zsh, Oh My Zsh, powerlevel10k, LazyVim, Markdown
+**Tech Stack:** Bash, Homebrew/Linuxbrew, Rex, Zsh, Oh My Zsh, powerlevel10k, LazyVim, Markdown
 
 ---
 
@@ -21,7 +21,7 @@ Write a shell smoke test that requires these files to exist:
 - `setup.sh`
 - `lib/common.sh`
 - `configs/zsh/.zshrc`
-- `configs/wezterm/.wezterm.lua`
+- `configs/rex/init.lua`
 - `README.md`
 
 The test must also run `bash -n` against `setup.sh` and `lib/common.sh`.
@@ -104,8 +104,8 @@ Expected: FAIL until both scripts exist and parse.
 
 Implement a single `setup.sh` that:
 - detects macOS vs Linux with `uname`
-- runs the macOS flow with cask-based WezTerm/font install
-- runs the Linux flow with Linuxbrew WezTerm install and best-effort font bootstrap
+- runs the macOS flow with cask-based font install
+- runs the Linux flow with best-effort font bootstrap
 - shares the common package install list including Go, Neovim, `fnm`, `bun`, and CLI tools
 
 **Step 4: Run test to verify it passes**
@@ -120,11 +120,11 @@ git add setup.sh tests/test_repo_layout.sh
 git commit -m "feat: add unified setup entrypoint"
 ```
 
-### Task 4: Add shared Zsh and WezTerm configs
+### Task 4: Add shared Zsh and Rex configs
 
 **Files:**
 - Create: `configs/zsh/.zshrc`
-- Create: `configs/wezterm/.wezterm.lua`
+- Create: `configs/rex/init.lua`
 - Test: `tests/test_repo_layout.sh`
 
 **Step 1: Write the failing test**
@@ -140,7 +140,7 @@ Expected: FAIL until both config files exist.
 
 Add:
 - Zsh config for Oh My Zsh, powerlevel10k, `fzf`, `zoxide`, `fnm`, `bun`, aliases, and `yazi`
-- WezTerm config copied from the user's current `~/.wezterm.lua`
+- Rex defaults installed only on macOS when the config is missing
 
 **Step 4: Run test to verify it passes**
 
@@ -150,8 +150,8 @@ Expected: PASS
 **Step 5: Commit**
 
 ```bash
-git add configs/zsh/.zshrc configs/wezterm/.wezterm.lua
-git commit -m "feat: add shared shell and wezterm configs"
+git add configs/zsh/.zshrc configs/rex/init.lua
+git commit -m "feat: add shared shell and Rex configs"
 ```
 
 ### Task 5: Write README documentation
@@ -175,7 +175,7 @@ Document:
 - repository structure
 - install commands
 - tool list
-- WezTerm keybindings
+- Rex keybindings
 - common Neovim commands
 - Go setup example
 - React TSX + Tailwind setup example

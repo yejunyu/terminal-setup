@@ -21,33 +21,13 @@ cd ~/terminal-setup
 
 ### 2. 运行安装
 
-根据当前环境选择一条命令：
-
-macOS：
+在 macOS、Ubuntu 或 WSL Ubuntu 中运行同一条命令，脚本会自动识别平台。
 
 ```bash
 bash setup.sh install
 ```
 
-Ubuntu/Linux：
-
-```bash
-bash setup.sh install
-```
-
-WSL Ubuntu：
-
-```bash
-bash setup.sh install
-```
-
-脚本会根据 `uname -s` 和 WSL 环境标识自动选择对应流程，不需要手动指定平台。
-
-如果服务器不需要安装 Linux WezTerm，可以使用：
-
-```bash
-bash setup.sh install --skip-wezterm-install
-```
+macOS 使用 [Superlogical Rex](https://www.superlogical.com/rex)。请单独安装 Rex.app。脚本会在 `~/.config/rex/init.lua` 不存在时写入仓库模板，保留已有配置和符号链接。若 Rex 正在运行，在命令面板中选择 **Reload Config**。Ubuntu 和 WSL 只配置开发环境，不管理桌面终端。
 
 ### 3. 使配置立即生效
 
@@ -82,32 +62,12 @@ nvim
 
 ## WSL 安装
 
-WSL 中的 Linux 用户空间和 Windows 桌面是两个环境。脚本在 WSL 内使用 Linuxbrew/Homebrew 安装开发工具；WezTerm 应用和字体安装在 Windows 侧。
+### Windows 侧安装 WSL
 
-### Windows 侧：安装 WSL 和 WezTerm
-
-在 PowerShell 中安装 Ubuntu WSL：
+在 PowerShell 中安装 Ubuntu WSL，然后用 Windows 上的终端打开 Ubuntu。
 
 ```powershell
 wsl --install -d Ubuntu
-```
-
-然后安装 Windows 版 WezTerm，并把仓库中的配置复制到：
-
-```text
-%USERPROFILE%\.wezterm.lua
-```
-
-配置默认启动用户为 `yjy`。如果你的 WSL 用户不是 `yjy`，编辑 `.wezterm.lua`，把：
-
-```lua
-config.default_prog = { "wsl.exe", "-u", "yjy" }
-```
-
-改成你的用户名。如果使用的不是默认发行版，加入发行版名称：
-
-```lua
-config.default_prog = { "wsl.exe", "-d", "Ubuntu", "-u", "你的用户名" }
 ```
 
 字体需要单独安装在 Windows 中。请打开 [Maple Mono NF CN](https://github.com/subframe7536/maple-font) 的 GitHub 页面，在 Releases 下载并安装 `font-maple-mono-nf-cn` 对应的字体包。WSL 脚本不会安装 Linux 字体。
@@ -130,7 +90,7 @@ WSL 流程会：
 - 使用 Linuxbrew 安装 Zsh、Neovim、Go、fnm 和 CLI 工具，和普通 Linux 的工具版本保持一致。
 - 安装 fnm、Node.js LTS、pnpm 和 bun。
 - 安装 Oh My Zsh、插件、powerlevel10k 和 Neovim 配置。
-- 不修改 WSL 内的 `~/.wezterm.lua`，不安装 Linux 字体。
+- WSL 内不安装桌面终端和 Linux 字体。
 
 完成后执行：
 
@@ -140,7 +100,7 @@ p10k configure
 nvim
 ```
 
-完全退出并重启 Windows WezTerm，打开后验证：
+在 Ubuntu 中验证当前用户。
 
 ```bash
 whoami
@@ -193,8 +153,6 @@ bash setup.sh install
 ```text
 terminal-setup/
 ├── README.md
-├── assets/
-│   └── wallpaper.jpg
 ├── setup.sh
 ├── docs/
 │   └── plans/
@@ -203,8 +161,8 @@ terminal-setup/
 ├── lib/
 │   └── common.sh
 └── configs/
-    ├── wezterm/
-    │   └── .wezterm.lua
+    ├── rex/
+    │   └── init.lua
     └── zsh/
         └── .zshrc
 ```
@@ -215,12 +173,9 @@ terminal-setup/
 
 ```bash
 bash setup.sh install
-bash setup.sh install --skip-wezterm-install
 bash setup.sh uninstall
 bash setup.sh --help
 ```
-
-`--skip-wezterm-install` 只跳过 macOS/Linux 中 WezTerm 的包安装，不影响其他开发工具安装。WSL 本身不会安装 Linux WezTerm。
 
 Go 代理默认配置为 `https://goproxy.cn,direct`。如需修改，在安装命令前设置环境变量：
 
@@ -247,9 +202,8 @@ bash setup.sh --help
 ## What Gets Installed
 
 - Homebrew on macOS and Linux/WSL
-- The shared WezTerm config at `~/.wezterm.lua` (WezTerm itself is installed manually)
+- Rex defaults in `~/.config/rex/init.lua` on macOS, only when missing
 - Homebrew cask: Codex (`brew install --cask codex`) on macOS; Linux/WSL uses Homebrew formulae and does not install Linux casks
-- Managed WezTerm wallpaper at `~/.config/terminal-setup/wallpaper.jpg`
 - Zsh, Oh My Zsh, and powerlevel10k
 - Oh My Zsh plugins: `extract`, `zsh-autosuggestions`, `zsh-syntax-highlighting`
 - Neovim plus your `yejunyu/mynvim` LazyVim config
@@ -270,7 +224,6 @@ bash setup.sh --help
   - lazygit
   - git-delta
   - yazi
-  - zellij
 
 ## Notes
 
@@ -278,19 +231,16 @@ bash setup.sh --help
 - It only updates existing shell profile files; if none exist, it creates `~/.zprofile` instead of creating every possible profile file.
 - `HOMEBREW_CORE_GIT_REMOTE` is intentionally not set by default, matching the current TUNA guidance for modern brew installs.
 - `setup.sh install` detects the operating system with `uname -s` and applies the correct macOS or Linux installation path.
-- The installer does not install or uninstall WezTerm; it assumes WezTerm is installed manually and only manages its config file.
 - On macOS, font casks are installed one by one. If a single font is already present or its install fails, the installer prints a warning and continues.
-- `setup.sh uninstall` is interactive. It can remove WezTerm config, Neovim config, shell customizations, `bun`, `fnm`, Node runtimes, and brew-managed tools. WSL Ubuntu system packages are left in place.
+- `setup.sh uninstall` is interactive. It can remove the unchanged Rex template, Neovim config, shell customizations, `bun`, `fnm`, Node runtimes, and brew-managed tools. WSL Ubuntu system packages are left in place.
 - The shell setup enables `extract`, `zsh-autosuggestions`, and `zsh-syntax-highlighting`.
 - The generated `.zshrc` bootstraps Homebrew/Linuxbrew `shellenv` where brew is used, so brew-installed commands are available even in non-login `zsh` shells. It also adds the WSL fnm directory to `PATH`.
-- Uninstall preserves `zsh`, fonts, and the wallpaper file.
+- Uninstall preserves `zsh`, fonts, and Rex.app.
 - When uninstall removes shell customizations, it restores your previous `.zshrc` if one was backed up; otherwise it writes a minimal fallback `.zshrc`.
 - On Linux, font installation is best-effort: the installer bootstraps the two primary Nerd Fonts first, then warns if you still need extra CJK fallback fonts.
 - On first launch after setup, run `p10k configure` to generate your own `~/.p10k.zsh`.
-- During install, the wallpaper from `assets/wallpaper.jpg` is copied to `~/.config/terminal-setup/wallpaper.jpg`.
 - On WSL, the installer uses Ubuntu `apt` only for system prerequisites, then installs development tools through Linuxbrew/Homebrew.
 - On Linux, the installer installs Homebrew formulae `unzip` and `fontconfig`; macOS uses its separate Xcode Command Line Tools check.
-- On WSL, the installer leaves `~/.wezterm.lua` and Linux fonts untouched. Install Windows WezTerm and fonts on Windows instead.
 
 ## 卸载行为
 
@@ -300,7 +250,7 @@ bash setup.sh --help
 - shell customizations: `oh-my-zsh`, `powerlevel10k`, `zsh-autosuggestions`, `zsh-syntax-highlighting`, and `.zshrc`
   If there was no pre-install `.zshrc` backup, uninstall writes a minimal fallback `.zshrc` instead of leaving the file absent.
 - runtimes: `bun`, `fnm`, and installed Node versions
-- WezTerm config: `~/.wezterm.lua`
+- On macOS, back up and remove `~/.config/rex/init.lua` only if it matches the template and you confirm. Custom files and symlinks are preserved.
 - Neovim config: `~/.config/nvim`
 - Homebrew/Linuxbrew itself on macOS/Linux/WSL; WSL keeps Ubuntu's system packages
 
@@ -308,7 +258,7 @@ What it keeps:
 
 - `zsh`
 - fonts
-- `~/.config/terminal-setup/wallpaper.jpg`
+- Rex.app
 
 ## CLI Cheat Sheet
 
@@ -322,7 +272,6 @@ What it keeps:
 - `grep` -> `rg`
 - `top` -> `btop`
 - `lg` -> `lazygit`
-- `zj` -> `zellij`
 
 ### Most useful commands
 
@@ -335,7 +284,6 @@ z code
 zi
 y
 lg
-zellij
 ```
 
 ### fzf
@@ -353,16 +301,17 @@ y
 y ~/Downloads
 ```
 
-## WezTerm Keybindings
+## Rex 默认快捷键（macOS）
 
-- `Ctrl+q`, then `|`
-  Split current pane horizontally
-- `Ctrl+q`, then `-`
-  Split current pane vertically
-- `Alt+Left/Right/Up/Down`
-  Move focus between panes
-- `Ctrl+q`, then arrow keys
-  Resize current pane
+| 快捷键 | 操作 |
+| --- | --- |
+| `Cmd+K` | 打开会话选择器 |
+| `Cmd+T` | 新建标签页 |
+| `Cmd+D` | 向右分屏 |
+| `Shift+Cmd+D` | 向下分屏 |
+| `Option+Cmd+方向键` | 切换窗格 |
+| `Shift+Cmd+Enter` | 切换窗格缩放 |
+| `Shift+Cmd+P` | 打开命令面板 |
 
 ## Neovim Quick Commands
 

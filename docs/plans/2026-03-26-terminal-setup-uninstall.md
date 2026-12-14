@@ -2,11 +2,11 @@
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
-**Goal:** Add explicit `install` and `uninstall` subcommands, ship the WezTerm wallpaper in the repository, and implement an interactive uninstall flow that preserves fonts, wallpaper, and `zsh`.
+**Goal:** Add explicit `install` and `uninstall` subcommands, and implement an interactive uninstall flow that preserves fonts, and `zsh`.
 
-**Architecture:** `setup.sh` will become a thin command dispatcher that selects `install` or `uninstall`, detects the current OS, and calls shared helpers in `lib/common.sh`. Shared helpers will handle backup discovery, prompt/confirm flows, package uninstall steps, wallpaper installation, and restore/remove behavior for `.zshrc`, `.wezterm.lua`, and the Neovim config.
+**Architecture:** `setup.sh` will become a thin command dispatcher that selects `install` or `uninstall`, detects the current OS, and calls shared helpers in `lib/common.sh`. Shared helpers will handle backup discovery, prompt/confirm flows, package uninstall steps, and restore/remove behavior for `.zshrc`, and the Neovim config.
 
-**Tech Stack:** Bash, Homebrew/Linuxbrew, WezTerm, Zsh, Oh My Zsh, powerlevel10k, Markdown
+**Tech Stack:** Bash, Homebrew/Linuxbrew, Rex, Zsh, Oh My Zsh, powerlevel10k, Markdown
 
 ---
 
@@ -18,24 +18,22 @@
 **Step 1: Write the failing test**
 
 Extend the smoke test so it requires:
-- `assets/wallpaper.jpg`
 - `docs/plans/2026-03-26-terminal-setup-uninstall-design.md`
 - `docs/plans/2026-03-26-terminal-setup-uninstall.md`
 
 Add content assertions with `grep -q` so the test fails unless:
 - `setup.sh` mentions `install` and `uninstall`
-- `configs/wezterm/.wezterm.lua` mentions `wallpaper.jpg`
 - `README.md` mentions `bash setup.sh install`
 - `README.md` mentions `bash setup.sh uninstall`
 
 **Step 2: Run test to verify it fails**
 
 Run: `bash tests/test_repo_layout.sh`
-Expected: FAIL because the repo does not yet contain the wallpaper asset or the new command/doc references.
+Expected: FAIL because the repo does not yet contain the new command/doc references.
 
 **Step 3: Write minimal implementation**
 
-Create the wallpaper asset entry and update files until the smoke test expectations are satisfiable.
+Update files until the smoke test expectations are satisfiable.
 
 **Step 4: Run test to verify it passes**
 
@@ -45,11 +43,11 @@ Expected: PASS
 **Step 5: Commit**
 
 ```bash
-git add tests/test_repo_layout.sh README.md configs/wezterm/.wezterm.lua assets/wallpaper.jpg docs/plans/2026-03-26-terminal-setup-uninstall.md
+git add tests/test_repo_layout.sh README.md docs/plans/2026-03-26-terminal-setup-uninstall.md
 git commit -m "test: cover install uninstall repo contract"
 ```
 
-### Task 2: Refactor shared helpers for subcommands, wallpaper install, and restore support
+### Task 2: Refactor shared helpers for subcommands, and restore support
 
 **Files:**
 - Modify: `lib/common.sh`
@@ -68,7 +66,6 @@ Expected: FAIL after Task 1 until the helper API and syntax are updated.
 
 Add helpers for:
 - `usage`
-- `copy_wallpaper`
 - `find_latest_backup_dir`
 - `restore_or_remove_path`
 - `confirm_action`
@@ -121,7 +118,6 @@ Implement:
 Ensure uninstall:
 - preserves `zsh`
 - preserves fonts
-- preserves wallpaper
 - leaves the default shell as `zsh`
 
 **Step 4: Run test to verify it passes**
@@ -136,44 +132,7 @@ git add setup.sh tests/test_repo_layout.sh
 git commit -m "feat: add install and uninstall commands"
 ```
 
-### Task 4: Update the WezTerm config to use the installed wallpaper path
-
-**Files:**
-- Modify: `configs/wezterm/.wezterm.lua`
-- Test: `tests/test_repo_layout.sh`
-
-**Step 1: Write the failing test**
-
-Rely on the smoke test assertion that expects `wallpaper.jpg` to appear in the WezTerm config.
-
-**Step 2: Run test to verify it fails**
-
-Run: `bash tests/test_repo_layout.sh`
-Expected: FAIL until the wallpaper reference changes.
-
-**Step 3: Write minimal implementation**
-
-Change the wallpaper lookup path to:
-
-```lua
-wezterm.home_dir .. "/.config/terminal-setup/wallpaper.jpg"
-```
-
-Keep the config resilient when the file is absent.
-
-**Step 4: Run test to verify it passes**
-
-Run: `bash tests/test_repo_layout.sh`
-Expected: PASS
-
-**Step 5: Commit**
-
-```bash
-git add configs/wezterm/.wezterm.lua tests/test_repo_layout.sh
-git commit -m "feat: use managed wezterm wallpaper path"
-```
-
-### Task 5: Update README for the new command model and uninstall behavior
+### Task 4: Update README for the new command model and uninstall behavior
 
 **Files:**
 - Modify: `README.md`
@@ -195,7 +154,6 @@ Document:
 - `bash setup.sh uninstall`
 - what uninstall removes
 - what uninstall preserves
-- wallpaper handling
 - the first-run `p10k configure` step
 
 **Step 4: Run test to verify it passes**

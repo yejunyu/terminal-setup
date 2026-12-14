@@ -40,8 +40,8 @@ No framework-specific references should remain.
 ## Scope
 
 - Apply this fallback only to `.zshrc`
-- Keep `.wezterm.lua` and `~/.config/nvim` on the existing restore-or-remove behavior
-- Keep uninstall preserving `zsh`, fonts, and wallpaper
+- Keep `~/.config/nvim` on the existing restore-or-remove behavior
+- Keep uninstall preserving `zsh` and fonts
 
 ## Test Strategy
 

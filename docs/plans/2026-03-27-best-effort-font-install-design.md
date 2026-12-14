@@ -8,7 +8,6 @@ Prevent the installer from aborting when a font cask is already present or other
 
 ## Chosen Scope
 
-- Keep `wezterm` installation strict
 - Keep normal formula installation strict
 - Change only the font install path to best-effort behavior
 
@@ -30,13 +29,12 @@ the installer should:
 
 ## Why Not Make All Casks Best-Effort
 
-If `wezterm` fails to install, that is a real setup failure and should still stop the script. Fonts are the special case because they are more likely to exist already outside Homebrew or collide with previous manual installs.
+Fonts are the special case because they are more likely to exist already outside Homebrew or collide with previous manual installs.
 
 ## Implementation Shape
 
 - Add a dedicated helper in `lib/common.sh` for font casks
 - On macOS:
-  - install `wezterm` strictly unless `--skip-wezterm-install` was requested
   - install the four fonts through the new helper
 - Linux font handling stays as it is
 

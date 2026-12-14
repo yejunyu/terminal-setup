@@ -4,7 +4,7 @@
 
 ## Goal
 
-Extend the existing `terminal-setup` repository so it supports both installation and interactive uninstallation from the same entry script, while also shipping the user's WezTerm wallpaper inside the repository.
+Extend the existing `terminal-setup` repository so it supports both installation and interactive uninstallation from the same entry script.
 
 ## Decisions
 
@@ -13,12 +13,9 @@ Extend the existing `terminal-setup` repository so it supports both installation
 - Keep `zsh` installed after uninstall
 - Keep the default shell as `zsh` after uninstall
 - Uninstall `oh-my-zsh` and `powerlevel10k`
-- Restore or remove `.zshrc`, `.wezterm.lua`, and `~/.config/nvim`
+- Restore or remove `.zshrc`, and `~/.config/nvim`
 - Uninstall Homebrew/Linuxbrew at the end when the user confirms it
 - Do not delete fonts
-- Do not delete the wallpaper file
-- Store the wallpaper in the repo as `assets/wallpaper.jpg`
-- Install the wallpaper to `~/.config/terminal-setup/wallpaper.jpg`
 
 ## Install Flow
 
@@ -45,12 +42,11 @@ Extend the existing `terminal-setup` repository so it supports both installation
    - `yazi`
    - `zellij`
    - `fnm`
-6. Install platform-specific WezTerm and font dependencies.
+6. Install platform-specific font dependencies.
 7. Install `oh-my-zsh`, `powerlevel10k`, and `bun`.
 8. Copy `configs/zsh/.zshrc` to `~/.zshrc`.
-9. Copy `configs/wezterm/.wezterm.lua` to `~/.wezterm.lua`.
-10. Copy `assets/wallpaper.jpg` to `~/.config/terminal-setup/wallpaper.jpg`.
-11. Set the default shell to `zsh`.
+9. Set up the default Rex config on macOS only if missing.
+10. Set the default shell to `zsh`.
 12. Install Node LTS through `fnm`.
 13. Clone or update `https://github.com/yejunyu/mynvim.git` into `~/.config/nvim`.
 
@@ -62,7 +58,6 @@ Extend the existing `terminal-setup` repository so it supports both installation
 
 Remove these packages when the user confirms:
 
-- `wezterm`
 - `neovim`
 - `go`
 - `bat`
@@ -79,7 +74,7 @@ Remove these packages when the user confirms:
 - `zellij`
 - `fnm`
 
-On macOS, also remove the cask-installed WezTerm app. Fonts are never removed.
+Fonts are never removed.
 
 ### Group 2: Shell customizations
 
@@ -101,14 +96,9 @@ When the user confirms:
 - remove `~/.local/share/fnm` if present
 - remove the installed Node versions managed by `fnm`
 
-### Group 4: WezTerm config
+### Group 4: Rex config
 
-When the user confirms:
-
-- restore the previous `~/.wezterm.lua` backup if one exists
-- otherwise remove `~/.wezterm.lua`
-
-The wallpaper file at `~/.config/terminal-setup/wallpaper.jpg` is preserved.
+Offer to remove only the unchanged default template on macOS. Preserve custom files and symlinks.
 
 ### Group 5: Neovim config
 
@@ -132,13 +122,6 @@ This group runs last.
 - The most recent backup is used for interactive uninstall restores
 - If no backup exists for a config file, uninstall removes the installed copy instead of restoring
 
-## WezTerm Wallpaper Handling
-
-- The repo stores the wallpaper as `assets/wallpaper.jpg`
-- The installed config references `~/.config/terminal-setup/wallpaper.jpg`
-- The config should silently skip the background when the file does not exist
-- Uninstall never deletes the wallpaper file
-
 ## UX and Logging
 
 - Keep the existing `[INFO]`, `[ OK ]`, `[WARN]`, and `[ERR ]` log format
@@ -148,6 +131,5 @@ This group runs last.
 
 ## Test Scope
 
-- Extend the repository smoke test to require `assets/wallpaper.jpg`
 - Keep syntax checks for `setup.sh` and `lib/common.sh`
 - Add usage assertions so the repo documents and parses the new `install` and `uninstall` subcommands

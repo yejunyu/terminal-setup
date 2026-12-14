@@ -65,7 +65,8 @@ alias find='fd'
 alias grep='rg'
 alias top='btop'
 alias lg='lazygit'
-alias zj='zellij'
+alias vi='nvim'
+alias vim='nvim'
 
 y() {
   local tmp="${TMPDIR:-/tmp}/yazi-cwd.$$"

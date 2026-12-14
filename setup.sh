@@ -10,7 +10,6 @@ if [[ "$OS_NAME" == "Linux" ]] && { [[ -n "${WSL_INTEROP:-}" ]] || grep -qiE '(m
   IS_WSL=1
 fi
 ACTION="${1:-}"
-SKIP_WEZTERM_INSTALL=0
 
 COMMON_FORMULAE=(
   git
@@ -30,7 +29,6 @@ COMMON_FORMULAE=(
   lazygit
   git-delta
   yazi
-  zellij
   fnm
 )
 
@@ -49,7 +47,6 @@ UNINSTALL_FORMULAE=(
   lazygit
   git-delta
   yazi
-  zellij
   fnm
 )
 
@@ -64,7 +61,7 @@ MAC_FONT_CASKS=(
 usage() {
   cat <<'EOF'
 Usage:
-  bash setup.sh install [--skip-wezterm-install]
+  bash setup.sh install
   bash setup.sh uninstall
 EOF
 }
@@ -83,6 +80,7 @@ run_install() {
       brew_install "${COMMON_FORMULAE[@]}"
       brew_install_casks "${BREW_CASKS[@]}"
       brew_install_font_casks_best_effort "${MAC_FONT_CASKS[@]}"
+      setup_rex
       ;;
     Linux)
       if [[ "$IS_WSL" -eq 1 ]]; then
@@ -94,7 +92,6 @@ run_install() {
         install_homebrew
         brew_install "${COMMON_FORMULAE[@]}" unzip fontconfig
         brew_install_casks "${BREW_CASKS[@]}"
-        [[ "$SKIP_WEZTERM_INSTALL" -eq 1 ]] || brew_install wezterm
         install_linux_fonts_best_effort
       fi
       ;;
@@ -110,12 +107,6 @@ run_install() {
   install_bun
 
   copy_with_backup "$CONFIG_DIR/zsh/.zshrc" "$HOME/.zshrc"
-  if [[ "$IS_WSL" -eq 1 ]]; then
-    info "WSL detected: leaving Windows WezTerm config and fonts to the Windows host"
-  else
-    copy_with_backup "$CONFIG_DIR/wezterm/.wezterm.lua" "$HOME/.wezterm.lua"
-    copy_wallpaper
-  fi
 
   configure_default_zsh
   configure_fnm_node
@@ -171,11 +162,8 @@ run_uninstall() {
     info "Skipped bun and fnm runtime removal"
   fi
 
-  if confirm_action "Restore or remove ~/.wezterm.lua?"; then
-    [[ -e "$HOME/.wezterm.lua" ]] && backup_path "$HOME/.wezterm.lua"
-    restore_or_remove_path "$HOME/.wezterm.lua" "$previous_backup_dir"
-  else
-    info "Skipped WezTerm config removal"
+  if [[ "$OS_NAME" == Darwin ]]; then
+    uninstall_rex_config
   fi
 
   if confirm_action "Restore or remove ~/.config/nvim?"; then
@@ -198,25 +186,13 @@ Uninstall flow finished.
 Preserved:
 - zsh
 - fonts
-- wallpaper
+- Rex.app (macOS)
 EOF
 }
 
 case "$ACTION" in
   install)
-    shift
-    while [[ "$#" -gt 0 ]]; do
-      case "$1" in
-        --skip-wezterm-install)
-          SKIP_WEZTERM_INSTALL=1
-          ;;
-        *)
-          usage
-          exit 1
-          ;;
-      esac
-      shift
-    done
+    [[ "$#" -eq 1 ]] || { usage; exit 1; }
     run_install
     ;;
   uninstall)
