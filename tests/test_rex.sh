@@ -12,7 +12,7 @@ set -- --help
 source "$ROOT_DIR/setup.sh" >/dev/null
 for step in xcode-select install_homebrew brew_install brew_install_casks \
   brew_install_font_casks_best_effort install_linux_prereqs install_wsl_prereqs \
-  install_linux_fonts_best_effort configure_go_proxy install_oh_my_zsh \
+  install_linux_fonts_best_effort install_gdirect configure_go_proxy install_oh_my_zsh \
   install_zsh_plugins install_p10k install_bun configure_default_zsh \
   configure_fnm_node install_nvim_config; do
   eval "$step() { :; }"

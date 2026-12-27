@@ -389,6 +389,52 @@ brew_install_casks() {
   fi
 }
 
+gdirect_desktop_installed() {
+  [[ -d /Applications/gdirect.app || -d "$HOME/Applications/gdirect.app" ]]
+}
+
+install_gdirect() {
+  local tap="mizorewww/gdirect" need_cli=1 need_desktop=0
+
+  case "$OS_NAME" in
+    Darwin)
+      if [[ "$(sw_vers -productVersion | cut -d. -f1)" -lt 15 ]]; then
+        warn "Skipping gdirect: macOS 15 or later required"
+        return 0
+      fi
+      gdirect_desktop_installed || need_desktop=1
+      ;;
+    Linux)
+      if [[ "$(uname -m)" != x86_64 ]] || ! getconf GNU_LIBC_VERSION 2>/dev/null |
+        awk -F'[ .]' 'END { exit !($1 == "glibc" && ($2 > 2 || ($2 == 2 && $3 >= 35))) }'; then
+        warn "Skipping gdirect: x86_64 Linux with glibc 2.35 or later required"
+        return 0
+      fi
+      ;;
+    *) return 0 ;;
+  esac
+
+  if command -v gdirect >/dev/null 2>&1 || [[ -x "$HOME/.local/bin/gdirect" ]]; then
+    need_cli=0
+  fi
+  if [[ "$need_cli" -eq 0 && "$need_desktop" -eq 0 ]]; then
+    ok "gdirect already installed"
+    return 0
+  fi
+
+  # The upstream repository doubles as a tap and has no homebrew- prefix.
+  if ! brew tap "$tap" "https://github.com/$tap"; then
+    warn "Skipping gdirect: could not tap $tap"
+    return 0
+  fi
+  if [[ "$need_cli" -eq 1 ]]; then
+    brew_install "$tap/gdirect" || warn "Could not install gdirect CLI"
+  fi
+  if [[ "$need_desktop" -eq 1 ]]; then
+    brew_install_casks "$tap/gdirect-desktop" || warn "Could not install gdirect desktop"
+  fi
+}
+
 brew_install_font_casks_best_effort() {
   local pkg
 

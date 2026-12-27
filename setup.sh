@@ -33,6 +33,7 @@ COMMON_FORMULAE=(
 )
 
 UNINSTALL_FORMULAE=(
+  mizorewww/gdirect/gdirect
   neovim
   go
   tree-sitter
@@ -100,6 +101,7 @@ run_install() {
       ;;
   esac
 
+  install_gdirect
   configure_go_proxy
   install_oh_my_zsh
   install_zsh_plugins

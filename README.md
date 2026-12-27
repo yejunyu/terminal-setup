@@ -148,6 +148,18 @@ bash setup.sh install
 
 脚本会安装 Homebrew、开发工具、Codex cask 和 Maple Mono NF CN 字体。macOS 和普通 Linux 使用 Homebrew cask `font-maple-mono-nf-cn` 安装；字体安装失败只会显示警告，不会中断整个流程。
 
+## gdirect（Google Drive）
+
+`bash setup.sh install` 通过 [gdirect 官方 Homebrew tap](https://github.com/mizorewww/gdirect) 安装。macOS 15 及以上安装命令行工具和桌面版，x86_64 Ubuntu 和 WSL（glibc 2.35 及以上）只装命令行工具。已有的组件会保留。平台不支持或下载失败时，脚本会提示并继续装机。
+
+新机器首次使用时，按[官方说明](https://github.com/mizorewww/gdirect/blob/main/docs/configuration/google-cloud.zh-CN.md)准备 Google 桌面应用 OAuth 客户端 JSON。在桌面版选择 **Import JSON file…**，或将下面的路径换成实际文件路径后登录。
+
+```bash
+gdirect login --client-secret "$HOME/Downloads/client_secret.json"
+```
+
+装机脚本不迁移账号授权，也不指定网卡。请将 OAuth 文件和登录数据保存在仓库外。交互卸载时选择移除 Homebrew 命令行工具会一并移除由其安装的 gdirect CLI，保留桌面版和账号数据。
+
 ## 仓库结构
 
 ```text

@@ -13,6 +13,11 @@ elif [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 fi
 
+# Keep a manually installed gdirect accessible when setup preserves it.
+if [[ -x "$HOME/.local/bin/gdirect" && ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
+  export PATH="$PATH:$HOME/.local/bin"
+fi
+
 plugins=(
   git
   extract
